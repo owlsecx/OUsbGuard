@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OUsbGuard
+Comment=USBGuard policy & USB authorization auditor (BadUSB / HID / mass-storage / IPC / kernel)
+Exec=OUsbGuard
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OCore;
+Keywords=OUsbGuard;owlsec;security;usbguard;usb;badusb;hid;mass-storage;udev;modprobe;policy;audit;
+StartupNotify=true
