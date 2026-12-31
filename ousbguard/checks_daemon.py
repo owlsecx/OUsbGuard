@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists, path_is_dir
 from .deps import stat
 from .audit_state import Audit
 from .checks_permissions import check_policy_file_perms
@@ -90,7 +91,7 @@ def check_audit_backend(a: Audit, d: str) -> None:
             else:
                 rp = a.ctx.real(ap)
                 for q in (rp, rp.parent):
-                    if q.exists() and is_world_writable(q) and not (q.is_dir() and
+                    if path_exists(q) and is_world_writable(q) and not (path_is_dir(q) and
                                                                     (file_mode(q) or 0) & stat.S_ISVTX):
                         a.add("OUG-017", evidence=a.disp(q) + " mode " + mode_str(q), file=d,
                               line=a.dline("AuditFilePath"))

@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_entries, path_is_dir, path_is_file
 from .deps import Any, Dict, List, Optional, Path, Tuple
 from .audit_state import Audit
 from .checks_permissions import check_policy_file_perms
@@ -121,17 +122,17 @@ def load_rules(a: Audit) -> None:
         cand: List[Path] = []
         if rf:
             p = a.ctx.real(rf)
-            if p.is_file():
+            if path_is_file(p):
                 cand.append(p)
             else:
                 a.add("OUG-013", evidence="RuleFile=" + rf, file=a.daemon_disp, line=a.dline("RuleFile"))
         if rd:
             p = a.ctx.real(rd)
-            if p.is_dir():
+            if path_is_dir(p):
                 if CONFIG.get("check_perms", True):
                     check_policy_file_perms(a, p, "dir")
                 try:
-                    cand += sorted(x for x in p.iterdir() if x.is_file() and x.suffix == ".conf")
+                    cand += sorted(x for x in path_entries(p) if path_is_file(x) and x.suffix == ".conf")
                 except OSError:
                     pass
             else:
@@ -139,12 +140,12 @@ def load_rules(a: Audit) -> None:
                       severity="low")
         if not rf and not rd:
             p = a.ctx.real("/etc/usbguard/rules.conf")
-            if p.is_file():
+            if path_is_file(p):
                 cand.append(p)
             rdd = a.ctx.real("/etc/usbguard/rules.d")
-            if rdd.is_dir():
+            if path_is_dir(rdd):
                 try:
-                    cand += sorted(x for x in rdd.iterdir() if x.is_file() and x.suffix == ".conf")
+                    cand += sorted(x for x in path_entries(rdd) if path_is_file(x) and x.suffix == ".conf")
                 except OSError:
                     pass
         files = cand

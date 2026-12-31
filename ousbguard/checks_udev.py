@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_is_file
 from .deps import re
 from .audit_state import Audit
 from .config import CONFIG
@@ -71,7 +72,7 @@ def check_udev(a: Audit) -> None:
             elif k.endswith("allow") and opts & {"exec", "suid", "dev"}:
                 a.add("OUG-097", evidence=s, file=d, line=no)
     for p in a.found.get("dconf") or []:
-        if not p.is_file():
+        if not path_is_file(p):
             continue
         text = read_text(p, 512 * 1024) or ""
         d = a.disp(p)

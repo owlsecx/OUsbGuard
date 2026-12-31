@@ -15,7 +15,7 @@ def check_policy_file_perms(a: Audit, p: Path, kind: str) -> None:
     if not CONFIG.get("check_perms", True):
         return
     d = a.disp(p)
-    ev = d + " mode " + mode_str(p)
+    ev = "mode " + mode_str(p)
     if kind == "rules":
         if is_world_writable(p):
             a.add("OUG-070", evidence=ev, file=d)
@@ -34,4 +34,4 @@ def check_policy_file_perms(a: Audit, p: Path, kind: str) -> None:
     uid = owner_uid(p)
     exp = expected_owner(a.ctx)
     if uid is not None and uid != exp:
-        a.add("OUG-073", evidence=d + " uid " + str(uid) + " (expected " + str(exp) + ")", file=d)
+        a.add("OUG-073", evidence="uid " + str(uid) + " (expected " + str(exp) + ")", file=d)

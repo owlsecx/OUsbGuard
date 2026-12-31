@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists, path_is_dir, path_is_file
 from .deps import Any, Dict, List, Optional, Path
 from .config import CONFIG
 from .context import Ctx
@@ -13,12 +14,12 @@ def _safe_is(p, kind: str) -> bool:
     """Path.is_file()/is_dir()/exists() that treat unreadable paths as absent instead of raising."""
     try:
         if kind == "f":
-            return p.is_file()
+            return path_is_file(p)
         if kind == "d":
-            return p.is_dir()
+            return path_is_dir(p)
         if kind == "l":
             return p.is_symlink()
-        return p.exists()
+        return path_exists(p)
     except OSError:
         return False
 
@@ -71,7 +72,8 @@ def discover(ctx: Ctx, daemon_conf: Optional[Path] = None,
             found["cmdline"].append(p)
     if not ctx.root and _safe_is(Path("/proc/cmdline"), "f"):
         found["cmdline"].append(Path("/proc/cmdline"))
-    found["units"] = (_glob(ctx, "etc/systemd/system/*.wants/usbguard.service", 20) +
+    found["units"] = ([p for d in _glob(ctx, "etc/systemd/system/*.wants", 200)
+                       for p in (d / "usbguard.service",) if _safe_is(p, "l") or _safe_is(p, "e")] +
                       [p for p in (ctx.real("/etc/systemd/system/usbguard.service"),) if _safe_is(p, "e") or _safe_is(p, "l")])
     p = ctx.real("/etc/udisks2/mount_options.conf")
     if _safe_is(p, "f"):

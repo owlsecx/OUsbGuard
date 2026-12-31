@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_entries, path_is_dir, path_is_file
 from .deps import List, Path, re
 from .audit_state import Audit
 from .config import CONFIG
@@ -38,12 +39,12 @@ def check_ipc(a: Audit) -> None:
         return
     dp = a.ctx.real(acf)
     a.found["ipc_dir"] = dp
-    if not dp.is_dir():
+    if not path_is_dir(dp):
         return
     if CONFIG.get("check_perms", True) and (is_world_writable(dp) or is_group_writable(dp)):
         a.add("OUG-025", evidence=a.disp(dp) + " mode " + mode_str(dp), file=a.disp(dp))
     try:
-        entries = sorted(x for x in dp.iterdir() if x.is_file())
+        entries = sorted(x for x in path_entries(dp) if path_is_file(x))
     except OSError:
         entries = []
     for f in entries[:200]:
